@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bak
+
+# Notas personales de desarrollo
+ESTADO.md

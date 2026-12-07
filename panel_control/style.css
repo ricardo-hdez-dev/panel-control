@@ -1,0 +1,451 @@
+/* Centro de control — tema "Neón" (mismo lenguaje visual que polybar)
+ * Paleta: ~/.config/tema-neon/paleta.sh
+ * Versión anterior (estilo Android): ~/Respaldos/panelControl-android-2026-12-05.tar.gz
+ */
+@define-color bg        #160B17;
+@define-color surface0  #221224;
+@define-color surface1  #2F1A31;
+@define-color border    #6A304D;
+@define-color muted     #A88497;
+@define-color text      #F4E4EE;
+@define-color rosa      #F963A2;
+@define-color rosa_claro #FFB3D1;
+@define-color magenta   #DE1965;
+@define-color ambar     #F6D676;
+@define-color rojo      #E94F63;
+@define-color menta     #9DD8B4;
+@define-color cian      #86D3D8;
+@define-color lavanda   #C49BEB;
+
+window.panel-window {
+  background-color: transparent;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 10pt;
+}
+
+/* picom pone sombra, desenfoque y esquinas: sin márgenes ni sombras CSS */
+.panel-outer {
+  padding: 0;
+}
+
+.panel-card {
+  background-color: alpha(@surface0, 0.90);
+  border: 1px solid @border;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.panel-header {
+  padding: 0 2px 4px 2px;
+  border-bottom: 1px solid alpha(@border, 0.6);
+  margin-bottom: 2px;
+}
+
+.panel-title {
+  color: @rosa;
+  font-weight: 700;
+}
+
+.panel-clock {
+  color: @ambar;
+  font-weight: 700;
+  font-size: 135%;
+}
+
+.close-button {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 2px;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 6px;
+  color: @muted;
+}
+
+.close-button:hover {
+  background-color: @surface1;
+  color: @rojo;
+}
+
+/* ---------- Teclas rápidas (Wi-Fi / Bluetooth) ---------- */
+.tile {
+  background-color: alpha(@bg, 0.55);
+  border: 1px solid alpha(@border, 0.7);
+  border-radius: 8px;
+  min-height: 54px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.tile-main {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 8px 4px 8px 10px;
+  border-radius: 8px;
+  color: @muted;
+}
+
+.tile-arrow {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  border-left: 1px solid alpha(@border, 0.6);
+  box-shadow: none;
+  padding: 0 8px;
+  min-width: 15px;
+  border-radius: 0 8px 8px 0;
+  color: @muted;
+}
+
+.tile-main:hover,
+.tile-arrow:hover {
+  background-color: alpha(@surface1, 0.8);
+}
+
+/* Activo: borde y texto en rosa neón, fondo con brillo suave */
+.tile.active {
+  background-color: alpha(@rosa, 0.14);
+  border-color: @rosa;
+}
+
+.tile.active .tile-main,
+.tile.active .tile-arrow {
+  color: @rosa;
+}
+
+.tile.active .tile-arrow {
+  border-left-color: alpha(@rosa, 0.45);
+}
+
+.tile.active .tile-main:hover,
+.tile.active .tile-arrow:hover {
+  background-color: alpha(@rosa, 0.10);
+}
+
+.tile image {
+  color: inherit;
+}
+
+.tile-title {
+  color: @text;
+  font-weight: 700;
+}
+
+.tile-subtitle {
+  color: @muted;
+  font-size: 85%;
+}
+
+.tile.active .tile-subtitle {
+  color: @rosa_claro;
+}
+
+.tile.error {
+  background-color: alpha(@rojo, 0.14);
+  border-color: @rojo;
+}
+
+.tile.error .tile-subtitle {
+  color: @rojo;
+}
+
+/* ---------- Volumen / Brillo ---------- */
+.card {
+  background-color: alpha(@bg, 0.55);
+  border: 1px solid alpha(@border, 0.7);
+  border-radius: 8px;
+  padding: 7px 11px 5px 11px;
+}
+
+.card-icon {
+  color: @rosa;
+}
+
+.card-title {
+  color: @text;
+  font-weight: 700;
+}
+
+.value-label {
+  color: @ambar;
+  font-weight: 700;
+}
+
+.mute-button {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 1px;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 6px;
+  color: @rosa;
+}
+
+.mute-button:hover {
+  background-color: @surface1;
+}
+
+.mute-button.muted {
+  color: @muted;
+}
+
+scale.value-scale {
+  min-height: 20px;
+}
+
+scale.value-scale trough {
+  background-color: @surface1;
+  border: none;
+  border-radius: 3px;
+  min-height: 4px;
+}
+
+scale.value-scale highlight {
+  background-image: linear-gradient(to right, @magenta, @rosa);
+  border-radius: 3px;
+  min-height: 4px;
+}
+
+scale.value-scale slider {
+  background-color: @text;
+  border: 2px solid @rosa;
+  border-radius: 50%;
+  min-width: 12px;
+  min-height: 12px;
+  box-shadow: none;
+}
+
+/* ---------- Reproductor ---------- */
+.media-card {
+  background-image: none;
+  background-color: alpha(@bg, 0.55);
+  border: 1px solid alpha(@border, 0.7);
+  border-radius: 8px;
+  padding: 9px 10px 6px 10px;
+}
+
+.media-title {
+  color: @text;
+  font-weight: 700;
+}
+
+.media-artist {
+  color: @muted;
+  font-size: 88%;
+}
+
+.media-source {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  color: @lavanda;
+  font-size: 80%;
+}
+
+.media-source:hover {
+  color: @rosa_claro;
+}
+
+.media-time {
+  color: @muted;
+  font-size: 78%;
+}
+
+.icon-button {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 3px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 6px;
+  color: @text;
+}
+
+.icon-button:hover {
+  background-color: @surface1;
+  color: @rosa;
+}
+
+.icon-button:disabled {
+  color: alpha(@muted, 0.35);
+  background-color: transparent;
+}
+
+.play-button {
+  background-image: none;
+  background-color: @rosa;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+  color: @bg;
+}
+
+.play-button image {
+  color: @bg;
+}
+
+.play-button:hover {
+  background-color: @rosa_claro;
+}
+
+.play-button:disabled {
+  background-color: alpha(@rosa, 0.3);
+}
+
+.play-button.playing {
+  background-color: @rosa;
+}
+
+scale.seek-scale {
+  min-height: 16px;
+}
+
+scale.seek-scale trough {
+  background-color: @surface1;
+  border: none;
+  border-radius: 2px;
+  min-height: 3px;
+}
+
+scale.seek-scale highlight {
+  background-color: @lavanda;
+  border-radius: 2px;
+  min-height: 3px;
+}
+
+scale.seek-scale slider {
+  background-color: @lavanda;
+  border: none;
+  border-radius: 50%;
+  min-width: 9px;
+  min-height: 9px;
+  box-shadow: none;
+}
+
+/* ---------- Lista de redes ---------- */
+.net-popover,
+.net-popover > contents {
+  background-color: @surface0;
+  border-radius: 10px;
+  border: 1px solid @border;
+  box-shadow: none;
+}
+
+.net-title {
+  color: @rosa;
+  font-weight: 700;
+}
+
+.net-status {
+  color: @muted;
+  font-size: 85%;
+  padding: 0 2px;
+}
+
+.net-list {
+  background-color: transparent;
+}
+
+.net-list row {
+  background-color: transparent;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+}
+
+.net-list row:hover {
+  background-color: @surface1;
+}
+
+.net-list row.active {
+  background-color: alpha(@rosa, 0.14);
+}
+
+.net-name {
+  color: @text;
+}
+
+.net-detail {
+  color: @muted;
+  font-size: 82%;
+}
+
+.net-icon {
+  color: @cian;
+}
+
+.net-lock {
+  color: @muted;
+}
+
+.net-check {
+  color: @rosa;
+}
+
+entry {
+  background-image: none;
+  background-color: @bg;
+  border: 1px solid @border;
+  border-radius: 6px;
+  padding: 6px 9px;
+  color: @text;
+  caret-color: @rosa;
+  box-shadow: none;
+}
+
+entry:focus {
+  border-color: @rosa;
+}
+
+entry placeholder {
+  color: alpha(@muted, 0.8);
+}
+
+.connect-button {
+  background-image: none;
+  background-color: @rosa;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: @bg;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.connect-button:hover {
+  background-color: @rosa_claro;
+}
+
+.connect-button:disabled {
+  background-color: alpha(@rosa, 0.35);
+}
+
+scrolledwindow {
+  background-color: transparent;
+}
+
+scrollbar slider {
+  background-color: @border;
+  border-radius: 3px;
+  min-width: 4px;
+  min-height: 4px;
+}
+
+tooltip {
+  background-color: @surface0;
+  border: 1px solid @border;
+  color: @text;
+}
