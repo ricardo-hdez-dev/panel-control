@@ -226,6 +226,29 @@ class BluetoothService:
         )
 
 
+def resolve_output_sink() -> str:
+    """Salida donde el volumen tiene efecto real.
+
+    Con Easy Effects activo, la salida predeterminada es su bocina virtual
+    (``easyeffects_sink``), cuyo volumen no se aplica al audio procesado
+    (``monitor.channel-volumes = false``). En ese caso se devuelve el
+    dispositivo físico al que Easy Effects envía el audio.
+    """
+    ok, out, _ = run_cmd(["pactl", "get-default-sink"], timeout=3)
+    sink = out.strip() if ok else ""
+    if sink != "easyeffects_sink":
+        return sink or "@DEFAULT_SINK@"
+    ok, out, _ = run_cmd(["pw-link", "-l"], timeout=3)
+    if ok:
+        lines = out.splitlines()
+        for i, line in enumerate(lines[:-1]):
+            if line.strip() == "ee_soe_output_level:output_FL":
+                target = lines[i + 1].strip().lstrip("|<>- ").strip()
+                if target.endswith(":playback_FL"):
+                    return target.rsplit(":", 1)[0]
+    return sink
+
+
 @dataclass
 class AudioState:
     volume: int = 0
@@ -245,11 +268,10 @@ class AudioService:
         return self._state
 
     def refresh(self):
-        ok, out, _ = run_cmd(["pactl", "get-default-sink"], timeout=3)
-        sink = out.strip() if ok else ""
+        sink = resolve_output_sink()
         volume = 0
         ok, out, _ = run_cmd(
-            ["pactl", "--format=json", "get-sink-volume", "@DEFAULT_SINK@"], timeout=3
+            ["pactl", "--format=json", "get-sink-volume", sink], timeout=3
         )
         if ok:
             try:
@@ -263,14 +285,14 @@ class AudioService:
             except Exception:  # noqa: BLE001
                 volume = 0
         else:
-            ok, out, _ = run_cmd(["pactl", "get-sink-volume", "@DEFAULT_SINK@"], timeout=3)
+            ok, out, _ = run_cmd(["pactl", "get-sink-volume", sink], timeout=3)
             if ok and "%" in out:
                 try:
                     volume = int(out.split("%")[0].split()[-1])
                 except Exception:  # noqa: BLE001
                     volume = 0
         muted = False
-        ok, out, _ = run_cmd(["pactl", "get-sink-mute", "@DEFAULT_SINK@"], timeout=3)
+        ok, out, _ = run_cmd(["pactl", "get-sink-mute", sink], timeout=3)
         if ok:
             muted = out.strip().lower().endswith("yes")
         self._state = AudioState(volume, muted, sink)
@@ -281,7 +303,7 @@ class AudioService:
             [
                 "pactl",
                 "set-sink-volume",
-                "@DEFAULT_SINK@",
+                self._state.sink or resolve_output_sink(),
                 f"{max(0, min(100, int(percent)))}%",
             ],
             timeout=3,
@@ -290,7 +312,7 @@ class AudioService:
     def toggle_mute(self, callback=None):
         run_async(
             lambda: run_cmd(
-                ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"], timeout=3
+                ["pactl", "set-sink-mute", self._state.sink or resolve_output_sink(), "toggle"], timeout=3
             ),
             callback or (lambda _result: None),
         )
