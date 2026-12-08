@@ -19,7 +19,7 @@
 
 - **Wi-Fi**: toggle the radio, see the current network, scan and connect (with password prompt) through NetworkManager.
 - **Bluetooth**: power on/off and show the connected device.
-- **Volume**: slider and mute, kept in sync live with `pactl subscribe` (changes made elsewhere show up instantly).
+- **Volume**: slider and mute, kept in sync live with `pactl subscribe` (changes made elsewhere show up instantly). **EasyEffects-aware**: when its virtual sink is the default, the panel controls the real output device, so volume keeps working.
 - **Brightness**: laptop backlight control through `systemd-logind`, so no root or udev rules are needed.
 - **Now playing**: album art, track info, seek bar and playback controls for any MPRIS player (Spotify, browsers, VLC…).
 - **Instant toggle**: a single-instance `Gtk.Application`. `toggle.sh` activates it over D-Bus in ~10 ms instead of starting a new Python process (~300 ms).

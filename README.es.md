@@ -19,7 +19,7 @@ Español · [English](README.md)
 
 - **Wi-Fi**: activar/desactivar, ver la red actual, buscar redes y conectarse (con contraseña) mediante NetworkManager.
 - **Bluetooth**: encender/apagar y mostrar el dispositivo conectado.
-- **Volumen**: control deslizante y silencio, sincronizado en vivo con `pactl subscribe` (los cambios hechos desde otro lugar se reflejan al instante).
+- **Volumen**: control deslizante y silencio, sincronizado en vivo con `pactl subscribe` (los cambios hechos desde otro lugar se reflejan al instante). **Compatible con Easy Effects**: si su salida virtual es la predeterminada, el panel controla el dispositivo real y el volumen sigue funcionando.
 - **Brillo**: control del brillo de la laptop a través de `systemd-logind`, sin root ni reglas udev.
 - **Reproduciendo**: portada, canción, barra de progreso y controles para cualquier reproductor MPRIS (Spotify, navegadores, VLC…).
 - **Apertura instantánea**: una sola instancia de `Gtk.Application`. `toggle.sh` la activa por D-Bus en ~10 ms en lugar de iniciar otro proceso de Python (~300 ms).
