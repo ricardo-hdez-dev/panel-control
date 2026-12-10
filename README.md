@@ -2,42 +2,42 @@
 
 # Panel Control
 
-**A fast, Android-style quick settings panel for XFCE / X11, built with Python and GTK 3.**
+**Panel de ajustes rápidos estilo Android para XFCE / X11, hecho con Python y GTK 3.**
 
-[Español](README.es.md) · English
+Español · [English](README.md)
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![GTK](https://img.shields.io/badge/GTK-3-7FE719?logo=gtk&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Linux%20%2F%20X11-FCC624?logo=linux&logoColor=black)
-![License](https://img.shields.io/badge/license-MIT-F963A2)
+![Plataforma](https://img.shields.io/badge/plataforma-Linux%20%2F%20X11-FCC624?logo=linux&logoColor=black)
+![Licencia](https://img.shields.io/badge/licencia-MIT-F963A2)
 
-<img src="docs/screenshot.png" alt="Panel Control screenshot" width="380">
+<img src="docs/screenshot.png" alt="Captura del Panel Control" width="380">
 
 </div>
 
-## Features
+## Características
 
-- **Wi-Fi**: toggle the radio, see the current network, scan and connect (with password prompt) through NetworkManager.
-- **Bluetooth**: power on/off and show the connected device.
-- **Volume**: slider and mute, kept in sync live with `pactl subscribe` (changes made elsewhere show up instantly). **EasyEffects-aware**: when its virtual sink is the default, the panel controls the real output device, so volume keeps working.
-- **Brightness**: laptop backlight control through `systemd-logind`, so no root or udev rules are needed.
-- **Now playing**: album art, track info, seek bar and playback controls for any MPRIS player (Spotify, browsers, VLC…).
-- **Instant toggle**: a single-instance `Gtk.Application`. `toggle.sh` activates it over D-Bus in ~10 ms instead of starting a new Python process (~300 ms).
-- **Smooth animation**: unfolds downward and folds up at 60 fps with `Gtk.Revealer`, so blur and shadows from the compositor follow the real window size.
-- **Smart positioning**: opens under the pointer's monitor, aligned with the top bar, and closes when it loses focus or with `Esc`.
-- **Non-blocking**: every system command runs off the UI thread, so the panel never freezes.
+- **Wi-Fi**: activar/desactivar, ver la red actual, buscar redes y conectarse (con contraseña) mediante NetworkManager.
+- **Bluetooth**: encender/apagar y mostrar el dispositivo conectado.
+- **Volumen**: control deslizante y silencio, sincronizado en vivo con `pactl subscribe` (los cambios hechos desde otro lugar se reflejan al instante). **Compatible con Easy Effects**: si su salida virtual es la predeterminada, el panel controla el dispositivo real y el volumen sigue funcionando.
+- **Brillo**: control del brillo de la laptop a través de `systemd-logind`, sin root ni reglas udev.
+- **Reproduciendo**: portada, canción, barra de progreso y controles para cualquier reproductor MPRIS (Spotify, navegadores, VLC…).
+- **Apertura instantánea**: una sola instancia de `Gtk.Application`. `toggle.sh` la activa por D-Bus en ~10 ms en lugar de iniciar otro proceso de Python (~300 ms).
+- **Animación fluida**: se despliega hacia abajo y se contrae hacia arriba a 60 fps con `Gtk.Revealer`, así el desenfoque y la sombra del compositor siguen el tamaño real de la ventana.
+- **Posicionamiento inteligente**: se abre en el monitor donde está el ratón, alineado con la barra superior, y se cierra al perder el foco o con `Esc`.
+- **Sin bloqueos**: todos los comandos del sistema corren fuera del hilo de la interfaz, así el panel nunca se congela.
 
-## Requirements
+## Requisitos
 
-Arch Linux / CachyOS (package names may differ on other distros):
+Arch Linux / CachyOS (los nombres pueden variar en otras distribuciones):
 
 ```bash
 sudo pacman -S python python-gobject python-dbus gtk3 networkmanager bluez-utils libpulse
 ```
 
-An X11 session (tested on XFCE 4.20) and a compositor such as `picom` are recommended for transparency and blur.
+Sesión X11 (probado en XFCE 4.20). Se recomienda un compositor como `picom` para la transparencia y el desenfoque.
 
-## Installation
+## Instalación
 
 ```bash
 git clone https://github.com/ricardo-hdez-dev/panel-control.git
@@ -45,35 +45,35 @@ cd panel-control
 ./install.sh
 ```
 
-This creates an application menu entry and an autostart entry that keeps the panel ready in the background.
+Crea una entrada en el menú de aplicaciones y otra de inicio automático que deja el panel listo en segundo plano.
 
-## Usage
+## Uso
 
-| Command | Action |
+| Comando | Acción |
 |---|---|
-| `./toggle.sh` | Open / close the panel (bind it to a key or a bar button) |
-| `./run.py` | Run in the foreground |
-| `./run.py --background` | Start hidden (used at login) |
+| `./toggle.sh` | Abrir / cerrar el panel (asígnalo a una tecla o a un botón de la barra) |
+| `./run.py` | Ejecutar en primer plano |
+| `./run.py --background` | Iniciar oculto (se usa al iniciar sesión) |
 
-**Polybar** example:
+Ejemplo para **Polybar**:
 
 ```ini
 [module/control]
 type = custom/text
 format = 󱕂
-click-left = /path/to/panel-control/toggle.sh &
+click-left = /ruta/a/panel-control/toggle.sh &
 ```
 
-## Project structure
+## Estructura
 
 ```
 panel_control/
-├── app.py        # Gtk.Application, window, positioning and animation
-├── services.py   # Wi-Fi, Bluetooth, audio, brightness and MPRIS backends
-├── widgets.py    # Tiles, sliders, media card and network popover
-└── style.css     # Theme ("Neón" palette)
+├── app.py        # Gtk.Application, ventana, posición y animación
+├── services.py   # Wi-Fi, Bluetooth, audio, brillo y MPRIS
+├── widgets.py    # Botones, deslizadores, tarjeta multimedia y popover de redes
+└── style.css     # Tema (paleta "Neón")
 ```
 
-## License
+## Licencia
 
 [MIT](LICENSE)
