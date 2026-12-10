@@ -10,7 +10,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from .services import (
     AudioService,
@@ -564,6 +564,45 @@ class PanelControlApp(Gtk.Application):
                 )
         except Exception as exc:  # noqa: BLE001
             print(f"panel-control: no se pudo cargar el CSS: {exc}")
+        self._load_color_override()
+
+    # Colores opcionales del usuario (p. ej. escritos por carrusel-wallpaper):
+    # ~/.config/panel-control/colores.css con @define-color bg/rosa/...
+    # Tiene más prioridad que style.css y se recarga en vivo al cambiar.
+    def _load_color_override(self):
+        base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+        path = os.path.join(base, "panel-control", "colores.css")
+        self._colors_provider = Gtk.CssProvider()
+        screen = Gdk.Screen.get_default()
+        if screen is None:
+            return
+        Gtk.StyleContext.add_provider_for_screen(
+            screen, self._colors_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1
+        )
+        self._colors_path = path
+        self._reload_colors()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self._colors_monitor = Gio.File.new_for_path(path).monitor_file(
+            Gio.FileMonitorFlags.WATCH_MOVES, None
+        )
+        self._colors_monitor.connect("changed", self._on_colors_changed)
+
+    def _on_colors_changed(self, *_args):
+        # El reemplazo atómico genera eventos distintos; se agrupan en una recarga.
+        if not getattr(self, "_colors_pending", False):
+            self._colors_pending = True
+            GLib.timeout_add(150, self._reload_colors)
+
+    def _reload_colors(self):
+        self._colors_pending = False
+        try:
+            if os.path.isfile(self._colors_path):
+                self._colors_provider.load_from_path(self._colors_path)
+            else:
+                self._colors_provider.load_from_data(b"")
+        except Exception as exc:  # noqa: BLE001
+            print(f"panel-control: colores.css inválido: {exc}")
+        return False
 
     def _on_media_change(self):
         if self.window is not None:
