@@ -232,7 +232,9 @@ def resolve_output_sink() -> str:
     Con Easy Effects activo, la salida predeterminada es su bocina virtual
     (``easyeffects_sink``), cuyo volumen no se aplica al audio procesado
     (``monitor.channel-volumes = false``). En ese caso se devuelve el
-    dispositivo físico al que Easy Effects envía el audio.
+    dispositivo físico al que Easy Effects envía el audio. Si no está sonando
+    nada, Easy Effects se desconecta; entonces se elige la salida física de
+    mayor prioridad (Bluetooth > USB > analógica > resto), igual que él.
     """
     ok, out, _ = run_cmd(["pactl", "get-default-sink"], timeout=3)
     sink = out.strip() if ok else ""
@@ -246,6 +248,19 @@ def resolve_output_sink() -> str:
                 target = lines[i + 1].strip().lstrip("|<>- ").strip()
                 if target.endswith(":playback_FL"):
                     return target.rsplit(":", 1)[0]
+    ok, out, _ = run_cmd(["pactl", "list", "sinks", "short"], timeout=3)
+    if ok:
+        names = [line.split("\t")[1] for line in out.splitlines() if "\t" in line]
+        for prefix in ("bluez_output.", "alsa_output.usb-"):
+            for name in names:
+                if name.startswith(prefix):
+                    return name
+        for name in names:
+            if name.startswith("alsa_output.") and "analog" in name:
+                return name
+        for name in names:
+            if name.startswith("alsa_output."):
+                return name
     return sink
 
 
